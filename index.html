@@ -15,12 +15,13 @@
     }
     header {
       flex-shrink: 0;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      padding: 10px 14px; background: #ffffff; border-bottom: 1px solid #ece6da;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+      padding: 8px 12px; background: #ffffff; border-bottom: 1px solid #ece6da;
     }
-    .title { font-size: 1.05rem; font-weight: 800; color: #2d3436; white-space: nowrap; }
+    .title { font-size: 1rem; font-weight: 800; color: #2d3436; white-space: nowrap; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
     .status-pill {
-      padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;
       background: #f1f2f6; color: #636e72; white-space: nowrap;
     }
     .status-pill.listening { background: #e3fcef; color: #00875a; }
@@ -59,6 +60,7 @@
       font-size: 1.2rem; line-height: 1.45; word-break: keep-all;
     }
     .bubble.ai { align-self: flex-start; background: #f4f7fb; color: #1e272e; }
+    .bubble.child { align-self: flex-end; background: #e3fcef; color: #1e272e; font-size: 1.05rem; }
     .bubble.sys { align-self: center; background: #fff9db; color: #856404; font-size: 0.9rem; }
     .repeat-highlight {
       background: #ffeaa7; padding: 2px 8px; border-radius: 8px; font-weight: 800; color: #2d3436;
@@ -77,15 +79,19 @@
     .btn-main { background: #0984e3; color: #fff; flex: 1; max-width: 320px; font-size: 1.05rem; }
     .btn-main.end { background: #636e72; }
     .btn-continue { background: #fdcb6e; color: #2d3436; display: none; }
-    .code-reset { font-size: 0.78rem; color: #b2bec3; background: none; padding: 4px; text-decoration: underline; }
+    .btn-review { background: #00b894; color: #fff; padding: 5px 10px; border-radius: 10px; font-size: 0.78rem; }
+    .btn-sub { font-size: 0.75rem; color: #636e72; background: #f1f2f6; padding: 5px 8px; border-radius: 8px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="title">하윤이의 영어 친구</div>
-    <button onclick="openReview()" style="background:#00b894; color:#fff; padding:6px 10px; border-radius:12px; font-size:0.82rem;">📖 복습하기</button>
-    <div id="statusPill" class="status-pill">대기 중</div>
-    <button class="code-reset" onclick="resetCode()">가족코드 변경</button>
+    <div class="title">⚡ 하윤이의 영어 친구</div>
+    <div class="header-actions">
+      <button class="btn-review" onclick="openReview()">📖 복습하기</button>
+      <div id="statusPill" class="status-pill">대기 중</div>
+      <button class="btn-sub" onclick="toggleFullScreen()">⛶ 전체화면</button>
+      <button class="btn-sub" onclick="resetCode()">코드변경</button>
+    </div>
   </header>
 
   <main>
@@ -128,7 +134,7 @@
     let isConnected = false;
     let currentResponseId = null;
     let currentText = '';
-    let sessionSentences = [];
+    let sessionTurns = [];
     let reviewItems = [];
     const heard = {};
     const audioEl = new Audio();
@@ -150,6 +156,14 @@
       const div = document.createElement('div');
       div.className = 'bubble sys';
       div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function addChildMsg(text) {
+      const div = document.createElement('div');
+      div.className = 'bubble child';
+      div.textContent = '🎤 ' + text;
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
@@ -177,6 +191,16 @@
     function resetCode() {
       localStorage.removeItem('family_code');
       alert('저장된 가족 코드를 지웠습니다. 다시 [대화 시작]을 누르면 새로 입력할 수 있어요.');
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+          console.log('전체화면 전환 오류:', err);
+        });
+      } else {
+        document.exitFullscreen();
+      }
     }
 
     const send = o => dc && dc.readyState === 'open' && dc.send(JSON.stringify(o));
@@ -241,7 +265,10 @@
             item: {
               type: 'message',
               role: 'user',
-              content: [{ type: 'input_text', text: 'Say hi as Volt in one short sentence, and if there is a phrase in Previous Learning Memory, cheerfully remind and review one with the child!' }]
+              content: [{
+                type: 'input_text',
+                text: 'Say hi as Volt in one short sentence with Korean meaning, and if there is a phrase in Previous Learning Memory, cheerfully remind and review one with the child!'
+              }]
             }
           });
           askReply();
@@ -287,9 +314,19 @@
     function onEvent(e) {
       console.log('[Event]', e.type, e);
       switch (e.type) {
+        case 'conversation.item.input_audio_transcription.completed': {
+          const childSaid = (e.transcript || '').trim();
+          if (childSaid) {
+            sessionTurns.push({ role: 'child', text: childSaid });
+            addChildMsg(childSaid);
+          }
+          break;
+        }
         case 'response.output_audio_transcript.done': {
           const finishedLine = (e.transcript || currentText || '').trim();
-          if (finishedLine) sessionSentences.push(finishedLine);
+          if (finishedLine) {
+            sessionTurns.push({ role: 'volt', text: finishedLine });
+          }
           break;
         }
         case 'input_audio_buffer.speech_started':
@@ -332,14 +369,14 @@
     }
 
     function flushLogsToSheet() {
-      if (sessionSentences.length === 0) return;
-      const toSave = [...sessionSentences];
-      sessionSentences = [];
+      if (sessionTurns.length === 0) return;
+      const toSave = [...sessionTurns];
+      sessionTurns = [];
       const code = localStorage.getItem('family_code') || '';
       fetch(EXEC_URL, {
         method: 'POST',
         keepalive: true,
-        body: JSON.stringify({ action: 'saveLog', code: code, sentences: toSave })
+        body: JSON.stringify({ action: 'saveLog', code: code, turns: toSave })
       }).catch(err => console.warn('학습 기록 저장 실패:', err));
     }
 
