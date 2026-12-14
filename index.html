@@ -4,24 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>하윤이의 영어 친구</title>
-<style>
+  <style>
     * { box-sizing: border-box; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
     html, body {
       margin: 0; padding: 0; width: 100%;
       height: 100vh;
-      height: 100dvh; /* 모바일 주소창·하단바를 제외한 실제 화면 높이에 자동 맞춤 */
+      height: 100dvh;
       background: #fdfbf7; color: #2d3436;
       display: flex; flex-direction: column; overflow: hidden;
     }
     header {
       flex-shrink: 0;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 18px; background: #ffffff; border-bottom: 1px solid #ece6da;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      padding: 10px 14px; background: #ffffff; border-bottom: 1px solid #ece6da;
     }
-    .title { font-size: 1.1rem; font-weight: 800; color: #2d3436; }
+    .title { font-size: 1.05rem; font-weight: 800; color: #2d3436; white-space: nowrap; }
     .status-pill {
-      padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
-      background: #f1f2f6; color: #636e72;
+      padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+      background: #f1f2f6; color: #636e72; white-space: nowrap;
     }
     .status-pill.listening { background: #e3fcef; color: #00875a; }
     .status-pill.speaking { background: #e6f4ff; color: #0984e3; }
@@ -36,7 +36,7 @@
     }
     .avatar-box { flex-shrink: 0; text-align: center; }
     .avatar {
-      width: 90px; height: 90px; /* 아이콘 크기 적절히 확대 */
+      width: 90px; height: 90px;
       object-fit: contain;
       transition: transform 0.25s ease;
     }
@@ -45,7 +45,7 @@
     }
     @keyframes voltTalk {
       0% { transform: scale(1.0); }
-      100% { transform: scale(1.12) rotate(2deg); } /* 볼트가 말할 때 신나게 움직임 */
+      100% { transform: scale(1.12) rotate(2deg); }
     }
 
     .chat-box {
@@ -77,19 +77,19 @@
     .btn-main { background: #0984e3; color: #fff; flex: 1; max-width: 320px; font-size: 1.05rem; }
     .btn-main.end { background: #636e72; }
     .btn-continue { background: #fdcb6e; color: #2d3436; display: none; }
-    .code-reset { font-size: 0.8rem; color: #b2bec3; background: none; padding: 4px; text-decoration: underline; }
+    .code-reset { font-size: 0.78rem; color: #b2bec3; background: none; padding: 4px; text-decoration: underline; }
   </style>
 </head>
 <body>
   <header>
-    <div class="title">AI 영어 친구</div>
-    <button onclick="openReview()" style="background:#00b894; color:#fff; padding:6px 12px; border-radius:12px; font-size:0.85rem;">📖 복습하기</button>
+    <div class="title">하윤이의 영어 친구</div>
+    <button onclick="openReview()" style="background:#00b894; color:#fff; padding:6px 10px; border-radius:12px; font-size:0.82rem;">📖 복습하기</button>
     <div id="statusPill" class="status-pill">대기 중</div>
     <button class="code-reset" onclick="resetCode()">가족코드 변경</button>
   </header>
 
   <main>
-<div class="avatar-box">
+    <div class="avatar-box">
       <img id="avatar" class="avatar" src="volt.png" alt="볼트" />
     </div>
 
@@ -103,6 +103,7 @@
       <button id="mainBtn" class="btn-main" onclick="toggleTalk()">대화 시작</button>
     </div>
   </main>
+
   <!-- 복습 모드 모달 -->
   <div id="reviewModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:999; flex-direction:column; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#fdfbf7; width:100%; max-width:720px; max-height:88dvh; border-radius:20px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
@@ -120,8 +121,8 @@
   </div>
 
   <script>
-    // ▼ 여기에 구글 Apps Script 웹 앱 배포 주소(.../exec)를 붙여넣으세요.
-    const EXEC_URL = 'https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFupF-RRmLvvIM_JQs_t8xfITb_XuzpJqwivyTiznWt2YJS0R4a5GiikfVoIggcrrg95kvN8ZiwdTdQ1Mn5lzHCZarvg_HGnkwqVzTzap8UBx5Qe93pi4pMc3TkWpTuqgMdZXVMXnKy_rDoJrwBTjPJOdfBEDeQqwsUwahHAo6sACAnUJcD_C0-SyY0h8PAYk4tM7HkvHu4MY8EtDFnmYVf59c6thU8PAdUGbDktZKUsFzuFYESAzqp_BQogKgHFzT1lgaEXjFqzb_eY-QwPcyIHBAVg14w&lib=MDZW4s7jNM85IC_NAEsj7Mg_aaQm-UuqJ';
+    // ▼ 반드시 https://script.google.com/macros/s/.../exec 로 끝나는 원본 주소를 넣으세요.
+    const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwNcrJIn2fDKHxvJ72LDK_XGM3XY-XiibtQhnTn06HJ3JQNZAgwAkQiDHCD_2C_I48E/exec';
 
     let pc, dc, mic, waitTimer, wakeLock;
     let isConnected = false;
@@ -154,7 +155,6 @@
     }
 
     function formatSubtitle(raw) {
-      // 큰따옴표로 감싼 따라 말하기 문장을 노란색으로 강조
       const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       return escaped.replace(/"([^"]+)"/g, '<span class="repeat-highlight">"$1"</span>');
     }
@@ -194,8 +194,8 @@
     }
 
     async function startTalk() {
-      if (!EXEC_URL.startsWith('http')) {
-        alert('먼저 index.html 파일 안의 EXEC_URL에 구글 Apps Script 주소를 넣어주세요.');
+      if (!EXEC_URL.startsWith('https://script.google.com/macros/s/')) {
+        alert('EXEC_URL에 https://script.google.com/macros/s/.../exec 형식의 정확한 웹 앱 주소를 넣어주세요.');
         return;
       }
       let code = localStorage.getItem('family_code');
@@ -287,10 +287,11 @@
     function onEvent(e) {
       console.log('[Event]', e.type, e);
       switch (e.type) {
-        case 'response.output_audio_transcript.done':
+        case 'response.output_audio_transcript.done': {
           const finishedLine = (e.transcript || currentText || '').trim();
           if (finishedLine) sessionSentences.push(finishedLine);
-          break;  
+          break;
+        }
         case 'input_audio_buffer.speech_started':
           heard[e.item_id] = { start: e.audio_start_ms };
           setStatus('듣고 있어요...', 'listening');
@@ -313,7 +314,6 @@
           showEnglish(e.response_id, e.delta);
           break;
         case 'output_audio_buffer.stopped':
-          // 태블릿 스피커 잔향이 끝난 뒤 마이크 열기 (1.3초)
           setTimeout(() => {
             if (isConnected) {
               micOn(true);
@@ -331,6 +331,20 @@
       }
     }
 
+    function flushLogsToSheet() {
+      if (sessionSentences.length === 0) return;
+      const toSave = [...sessionSentences];
+      sessionSentences = [];
+      const code = localStorage.getItem('family_code') || '';
+      fetch(EXEC_URL, {
+        method: 'POST',
+        keepalive: true,
+        body: JSON.stringify({ action: 'saveLog', code: code, sentences: toSave })
+      }).catch(err => console.warn('학습 기록 저장 실패:', err));
+    }
+
+    window.addEventListener('pagehide', flushLogsToSheet);
+
     function reportStop() {
       console.warn('[아이 신고 버튼 눌림]', { time: new Date().toISOString(), status: statusPill.textContent });
       stopTalk('아이가 멈췄어요 버튼을 누름');
@@ -339,15 +353,7 @@
 
     function stopTalk(reason = '') {
       isConnected = false;
-      if (sessionSentences.length > 0) {
-      const toSave = [...sessionSentences];
-      sessionSentences = [];
-      const code = localStorage.getItem('family_code') || '';
-        fetch(EXEC_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'saveLog', code: code, sentences: toSave })
-      }).catch(err => console.warn('학습 기록 저장 실패:', err));
-    }
+      flushLogsToSheet();
       clearTimeout(waitTimer);
       if (dc) { try { dc.close(); } catch (_) {} dc = null; }
       if (pc) { try { pc.close(); } catch (_) {} pc = null; }
@@ -359,88 +365,89 @@
       continueBtn.style.display = 'none';
       setStatus('대기 중');
       if (reason) console.log('[종료]', reason);
-      async function openReview() {
-  let code = localStorage.getItem('family_code');
-  if (!code) {
-    code = prompt('가족 코드를 입력하세요');
-    if (!code) return;
-    localStorage.setItem('family_code', code.trim());
-  }
-  const modal = document.getElementById('reviewModal');
-  const listEl = document.getElementById('reviewList');
-  modal.style.display = 'flex';
-  listEl.innerHTML = '<div style="text-align:center; color:#636e72; padding:24px;">스프레드시트에서 불러오는 중...</div>';
-
-  try {
-    const res = await (await fetch(EXEC_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'getReview', code: code.trim() })
-    })).json();
-
-    if (res.error) throw new Error(res.error);
-    reviewItems = res.items || [];
-
-    if (reviewItems.length === 0) {
-      listEl.innerHTML = '<div style="text-align:center; color:#636e72; padding:24px;">아직 저장된 복습 문장이 없어요. 먼저 볼트와 대화해 보세요!</div>';
-      return;
     }
 
-    listEl.innerHTML = reviewItems.map((item, idx) => `
-      <div onclick="speakCard(${idx})" style="background:#fff; border:2px solid #dfe6e9; border-radius:16px; padding:14px 16px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:12px;">
-        <div>
-          <div style="font-size:1.3rem; font-weight:800; color:#0984e3;">${item.en}</div>
-          <div style="font-size:1rem; color:#2d3436; margin-top:4px;">${item.ko}</div>
-          <div style="font-size:0.75rem; color:#b2bec3; margin-top:4px;">최근 학습: ${item.date} · ${item.count}회</div>
-        </div>
-        <div style="font-size:1.6rem;">🔊</div>
-      </div>
-    `).join('');
-  } catch (err) {
-    listEl.innerHTML = '<div style="text-align:center; color:#d63031; padding:24px;">불러오기 실패: ' + err.message + '</div>';
-  }
-}
+    async function openReview() {
+      let code = localStorage.getItem('family_code');
+      if (!code) {
+        code = prompt('가족 코드를 입력하세요');
+        if (!code) return;
+        localStorage.setItem('family_code', code.trim());
+      }
+      const modal = document.getElementById('reviewModal');
+      const listEl = document.getElementById('reviewList');
+      modal.style.display = 'flex';
+      listEl.innerHTML = '<div style="text-align:center; color:#636e72; padding:24px;">스프레드시트에서 불러오는 중...</div>';
 
-function closeReview() {
-  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  document.getElementById('reviewModal').style.display = 'none';
-}
+      try {
+        const res = await (await fetch(EXEC_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'getReview', code: code.trim() })
+        })).json();
 
-function speakCard(idx) {
-  const item = reviewItems[idx];
-  if (!item || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
+        if (res.error) throw new Error(res.error);
+        reviewItems = res.items || [];
 
-  const uEn = new SpeechSynthesisUtterance(item.en);
-  uEn.lang = 'en-US';
-  uEn.rate = 0.85; // 아이가 따라 말하기 좋은 속도
+        if (reviewItems.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center; color:#636e72; padding:24px;">아직 저장된 복습 문장이 없어요. 먼저 볼트와 대화해 보세요!</div>';
+          return;
+        }
 
-  const uKo = new SpeechSynthesisUtterance(item.ko);
-  uKo.lang = 'ko-KR';
-  uKo.rate = 0.95;
+        listEl.innerHTML = reviewItems.map((item, idx) => `
+          <div onclick="speakCard(${idx})" style="background:#fff; border:2px solid #dfe6e9; border-radius:16px; padding:14px 16px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <div style="font-size:1.3rem; font-weight:800; color:#0984e3;">${item.en}</div>
+              <div style="font-size:1rem; color:#2d3436; margin-top:4px;">${item.ko}</div>
+              <div style="font-size:0.75rem; color:#b2bec3; margin-top:4px;">최근 학습: ${item.date} · ${item.count}회</div>
+            </div>
+            <div style="font-size:1.6rem;">🔊</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        listEl.innerHTML = '<div style="text-align:center; color:#d63031; padding:24px;">불러오기 실패: ' + err.message + '</div>';
+      }
+    }
 
-  uEn.onend = () => window.speechSynthesis.speak(uKo);
-  window.speechSynthesis.speak(uEn);
-}
+    function closeReview() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('reviewModal').style.display = 'none';
+    }
 
-async function playAllReview() {
-  if (!reviewItems.length || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  for (let i = 0; i < reviewItems.length; i++) {
-    await new Promise(resolve => {
-      const uEn = new SpeechSynthesisUtterance(reviewItems[i].en);
+    function speakCard(idx) {
+      const item = reviewItems[idx];
+      if (!item || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      const uEn = new SpeechSynthesisUtterance(item.en);
       uEn.lang = 'en-US';
       uEn.rate = 0.85;
-      const uKo = new SpeechSynthesisUtterance(reviewItems[i].ko);
+
+      const uKo = new SpeechSynthesisUtterance(item.ko);
       uKo.lang = 'ko-KR';
       uKo.rate = 0.95;
+
       uEn.onend = () => window.speechSynthesis.speak(uKo);
-      uKo.onend = () => setTimeout(resolve, 700);
-      uKo.onerror = resolve;
       window.speechSynthesis.speak(uEn);
-    });
-    if (document.getElementById('reviewModal').style.display === 'none') break;
-  }
-}
+    }
+
+    async function playAllReview() {
+      if (!reviewItems.length || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      for (let i = 0; i < reviewItems.length; i++) {
+        await new Promise(resolve => {
+          const uEn = new SpeechSynthesisUtterance(reviewItems[i].en);
+          uEn.lang = 'en-US';
+          uEn.rate = 0.85;
+          const uKo = new SpeechSynthesisUtterance(reviewItems[i].ko);
+          uKo.lang = 'ko-KR';
+          uKo.rate = 0.95;
+          uEn.onend = () => window.speechSynthesis.speak(uKo);
+          uKo.onend = () => setTimeout(resolve, 700);
+          uKo.onerror = resolve;
+          window.speechSynthesis.speak(uEn);
+        });
+        if (document.getElementById('reviewModal').style.display === 'none') break;
+      }
     }
   </script>
 </body>
