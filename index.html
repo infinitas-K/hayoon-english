@@ -36,12 +36,17 @@
     }
     .avatar-box { flex-shrink: 0; text-align: center; }
     .avatar {
-      width: 68px; height: 68px; border-radius: 50%; background: #dff9fb;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 36px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      width: 90px; height: 90px; /* 아이콘 크기 적절히 확대 */
+      object-fit: contain;
       transition: transform 0.25s ease;
     }
-    .avatar.speaking { transform: scale(1.08); background: #c7ecee; }
+    .avatar.speaking {
+      animation: voltTalk 0.8s infinite alternate ease-in-out;
+    }
+    @keyframes voltTalk {
+      0% { transform: scale(1.0); }
+      100% { transform: scale(1.12) rotate(2deg); } /* 볼트가 말할 때 신나게 움직임 */
+    }
 
     .chat-box {
       flex: 1; min-height: 0; width: 100%; overflow-y: auto;
@@ -83,8 +88,8 @@
   </header>
 
   <main>
-    <div class="avatar-box">
-      <div id="avatar" class="avatar">🎧</div>
+<div class="avatar-box">
+      <img id="avatar" class="avatar" src="volt.png" alt="볼트" />
     </div>
 
     <div id="chatBox" class="chat-box">
