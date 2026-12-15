@@ -130,14 +130,12 @@
     // ▼ 반드시 https://script.google.com/macros/s/.../exec 로 끝나는 원본 주소를 넣으세요.
     const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwNcrJIn2fDKHxvJ72LDK_XGM3XY-XiibtQhnTn06HJ3JQNZAgwAkQiDHCD_2C_I48E/exec';
 
-    let pc, dc, mic, waitTimer, pendingReplyTimer, wakeLock;
+    let pc, dc, mic, waitTimer, wakeLock;
     let isConnected = false;
-    let isAiSpeaking = false;
     let currentResponseId = null;
     let currentText = '';
     let sessionTurns = [];
     let reviewItems = [];
-    const heard = {};
     const audioEl = new Audio();
     audioEl.autoplay = true;
 
@@ -268,11 +266,11 @@
               role: 'user',
               content: [{
                 type: 'input_text',
-                text: 'Say hi as Volt with Korean meaning, and immediately ask one easy ocean animal choice question or prompt the child to repeat a short English phrase!'
+                text: 'Say hi as Volt with Korean meaning, and start a fun ocean animal chat!'
               }]
             }
           });
-          askReply();
+          triggerResponse();
         };
 
         await pc.setLocalDescription(await pc.createOffer());
@@ -293,28 +291,40 @@
       }
     }
 
-    function askReply() {
-      clearTimeout(pendingReplyTimer);
+    function triggerResponse() {
       continueBtn.style.display = 'none';
       micOn(false);
       setStatus('생각하는 중...', 'waiting');
-      send({ type: 'response.create', response: { max_output_tokens: 700 } });
-      clearTimeout(waitTimer);
-      waitTimer = setTimeout(showContinueButton, 15000);
+      send({ type: 'response.create', response: { max_output_tokens: 500 } });
+      startWaitTimer();
     }
 
-    function showContinueButton() {
-      setStatus('대답이 늦어지고 있어요', 'waiting');
-      continueBtn.style.display = 'inline-block';
+    function startWaitTimer() {
+      clearTimeout(waitTimer);
+      waitTimer = setTimeout(() => {
+        if (isConnected) {
+          continueBtn.style.display = 'inline-block';
+        }
+      }, 15000);
     }
 
     function manualContinue() {
       continueBtn.style.display = 'none';
-      askReply();
+      send({
+        type: 'conversation.item.create',
+        item: {
+          type: 'message',
+          role: 'user',
+          content: [{
+            type: 'input_text',
+            text: '(The child is shy or quiet. Cheerfully encourage them and ask an easy ocean animal question or phrase to repeat!)'
+          }]
+        }
+      });
+      triggerResponse();
     }
 
     function onEvent(e) {
-      console.log('[Event]', e.type, e);
       switch (e.type) {
         case 'conversation.item.input_audio_transcription.completed': {
           const childSaid = (e.transcript || '').trim();
@@ -332,36 +342,19 @@
           break;
         }
         case 'input_audio_buffer.speech_started':
-          clearTimeout(pendingReplyTimer);
-          heard[e.item_id] = { start: e.audio_start_ms };
+          clearTimeout(waitTimer);
+          continueBtn.style.display = 'none';
           setStatus('듣고 있어요...', 'listening');
           break;
-        case 'input_audio_buffer.speech_stopped':
-          if (heard[e.item_id]) {
-            heard[e.item_id].ms = e.audio_end_ms - heard[e.item_id].start;
-          }
-          clearTimeout(pendingReplyTimer);
-          pendingReplyTimer = setTimeout(() => {
-            if (isConnected && !isAiSpeaking) {
-              askReply();
-            }
-          }, 1500);
+        case 'response.created':
+          clearTimeout(waitTimer);
+          continueBtn.style.display = 'none';
+          micOn(false);
+          setStatus('생각하는 중...', 'waiting');
           break;
-        case 'input_audio_buffer.committed': {
-          clearTimeout(pendingReplyTimer);
-          const info = heard[e.item_id];
-          const duration = info && typeof info.ms === 'number' ? info.ms : 500;
-          if (duration >= 150) {
-            askReply();
-          } else {
-            setStatus('이제 말해보세요!', 'listening');
-          }
-          break;
-        }
         case 'output_audio_buffer.started':
           clearTimeout(waitTimer);
-          clearTimeout(pendingReplyTimer);
-          isAiSpeaking = true;
+          continueBtn.style.display = 'none';
           micOn(false);
           setStatus('친구가 말하고 있어요', 'speaking');
           break;
@@ -370,16 +363,12 @@
           break;
         case 'output_audio_buffer.stopped':
           setTimeout(() => {
-            isAiSpeaking = false;
             if (isConnected) {
               micOn(true);
               setStatus('이제 말해보세요!', 'listening');
+              startWaitTimer();
             }
-          }, 1300);
-          break;
-        case 'response.done':
-          console.log('[Usage]', e.response && e.response.usage);
-          if (e.response && e.response.status !== 'completed') showContinueButton();
+          }, 600);
           break;
         case 'error':
           console.warn('[API Error]', e.error);
@@ -402,17 +391,14 @@
     window.addEventListener('pagehide', flushLogsToSheet);
 
     function reportStop() {
-      console.warn('[아이 신고 버튼 눌림]', { time: new Date().toISOString(), status: statusPill.textContent });
       stopTalk('아이가 멈췄어요 버튼을 누름');
       addSysMsg('멈췄어요! 잠깐 쉬었다가 다시 해 보자.');
     }
 
     function stopTalk(reason = '') {
       isConnected = false;
-      isAiSpeaking = false;
       flushLogsToSheet();
       clearTimeout(waitTimer);
-      clearTimeout(pendingReplyTimer);
       if (dc) { try { dc.close(); } catch (_) {} dc = null; }
       if (pc) { try { pc.close(); } catch (_) {} pc = null; }
       if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; }
