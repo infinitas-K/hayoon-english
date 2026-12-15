@@ -18,7 +18,12 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
       padding: 8px 12px; background: #ffffff; border-bottom: 1px solid #ece6da;
     }
+    .title-wrap { display: flex; align-items: center; gap: 8px; }
     .title { font-size: 1rem; font-weight: 800; color: #2d3436; white-space: nowrap; }
+    .topic-badge {
+      font-size: 0.75rem; font-weight: 700; color: #0984e3;
+      background: #e6f4ff; padding: 3px 8px; border-radius: 8px; white-space: nowrap;
+    }
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .status-pill {
       padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;
@@ -37,7 +42,7 @@
     }
     .avatar-box { flex-shrink: 0; text-align: center; }
     .avatar {
-      width: 90px; height: 90px;
+      width: 84px; height: 84px;
       object-fit: contain;
       transition: transform 0.25s ease;
     }
@@ -51,17 +56,23 @@
 
     .chat-box {
       flex: 1; min-height: 0; width: 100%; overflow-y: auto;
-      padding: 12px; margin: 10px 0;
+      padding: 14px; margin: 10px 0;
       background: #ffffff; border-radius: 18px; border: 1px solid #ece6da;
-      display: flex; flex-direction: column; gap: 10px;
+      display: flex; flex-direction: column; gap: 12px;
     }
     .bubble {
       max-width: 88%; padding: 12px 16px; border-radius: 16px;
       font-size: 1.2rem; line-height: 1.45; word-break: keep-all;
     }
     .bubble.ai { align-self: flex-start; background: #f4f7fb; color: #1e272e; }
-    .bubble.child { align-self: flex-end; background: #e3fcef; color: #1e272e; font-size: 1.05rem; }
+    .bubble.child { align-self: flex-end; background: #e3fcef; color: #1e272e; font-size: 1.1rem; }
     .bubble.sys { align-self: center; background: #fff9db; color: #856404; font-size: 0.9rem; }
+
+    .sub-trans {
+      margin-top: 6px; padding-top: 6px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.08);
+      font-size: 0.88rem; color: #636e72; font-weight: 500;
+    }
     .repeat-highlight {
       background: #ffeaa7; padding: 2px 8px; border-radius: 8px; font-weight: 800; color: #2d3436;
     }
@@ -85,7 +96,10 @@
 </head>
 <body>
   <header>
-    <div class="title">⚡ 하윤이의 영어 친구</div>
+    <div class="title-wrap">
+      <div class="title">⚡ 하윤이의 영어 친구</div>
+      <div id="topicBadge" class="topic-badge" style="display:none;"></div>
+    </div>
     <div class="header-actions">
       <button class="btn-review" onclick="openReview()">📖 복습하기</button>
       <div id="statusPill" class="status-pill">대기 중</div>
@@ -100,7 +114,7 @@
     </div>
 
     <div id="chatBox" class="chat-box">
-      <div class="bubble sys">아래 [대화 시작] 버튼을 누르면 볼트가 먼저 인사를 건네요.</div>
+      <div class="bubble sys">편하게 이야기해요! 영어가 생각나지 않으면 한국어로 말해도 볼트가 영어로 알려줄 거예요.</div>
     </div>
 
     <div class="controls">
@@ -127,29 +141,29 @@
   </div>
 
   <script>
-    // ▼ 반드시 https://script.google.com/macros/s/.../exec 로 끝나는 원본 주소를 넣으세요.
     const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwNcrJIn2fDKHxvJ72LDK_XGM3XY-XiibtQhnTn06HJ3JQNZAgwAkQiDHCD_2C_I48E/exec';
 
     const DAILY_TOPICS = [
-      '맛있는 과일과 음식 (apple, banana, pizza, milk 등)',
-      '멋진 탈것 (car, bus, train, airplane 등)',
-      '여러 가지 색깔 (red, blue, yellow, green 등)',
-      '다양한 동물 친구들 (dog, cat, lion, rabbit 등)',
-      '날씨와 기분 (sunny, rainy, happy, sleepy 등)',
-      '미니특공대 액션 (run, jump, fast, strong 등)'
+      { label: '과일·음식 이야기', detail: '맛있는 과일과 음식 (apple, banana, pizza, milk, ice cream 등)' },
+      { label: '탈것 이야기', detail: '멋진 탈것 (car, bus, train, airplane, bicycle 등)' },
+      { label: '색깔 이야기', detail: '여러 가지 색깔 (red, blue, yellow, green, pink 등)' },
+      { label: '동물 친구들', detail: '좋아하는 동물 친구들 (dog, cat, lion, rabbit, dinosaur 등)' },
+      { label: '날씨·기분 이야기', detail: '오늘 날씨와 기분 (sunny, rainy, happy, sleepy, hungry 등)' },
+      { label: '놀이·운동 이야기', detail: '재미있는 놀이와 운동 (soccer, running, jumping, swimming, hide and seek 등)' }
     ];
 
     let pc, dc, mic, waitTimer, wakeLock;
     let isConnected = false;
     let currentResponseId = null;
     let currentText = '';
-    let currentTopic = '';
+    let currentTopic = DAILY_TOPICS[0];
     let sessionTurns = [];
     let reviewItems = [];
     const audioEl = new Audio();
     audioEl.autoplay = true;
 
     const statusPill = document.getElementById('statusPill');
+    const topicBadge = document.getElementById('topicBadge');
     const avatar = document.getElementById('avatar');
     const chatBox = document.getElementById('chatBox');
     const mainBtn = document.getElementById('mainBtn');
@@ -161,6 +175,28 @@
       avatar.className = 'avatar ' + (cls === 'speaking' ? 'speaking' : '');
     }
 
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatSubtitle(raw) {
+      return escapeHtml(raw).replace(/"([^"]+)"/g, '<span class="repeat-highlight">"$1"</span>');
+    }
+
+    async function fetchTranslation(text) {
+      const code = localStorage.getItem('family_code') || '';
+      if (!code || !text) return '';
+      try {
+        const res = await (await fetch(EXEC_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'translate', code: code, text: text })
+        })).json();
+        return res.translated || res.ko || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
     function addSysMsg(text) {
       const div = document.createElement('div');
       div.className = 'bubble sys';
@@ -169,17 +205,23 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function addChildMsg(text) {
+    async function addChildMsg(text) {
       const div = document.createElement('div');
       div.className = 'bubble child';
-      div.textContent = '🎤 ' + text;
+      const mainLine = document.createElement('div');
+      mainLine.textContent = '🎤 ' + text;
+      div.appendChild(mainLine);
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
-    }
 
-    function formatSubtitle(raw) {
-      const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      return escaped.replace(/"([^"]+)"/g, '<span class="repeat-highlight">"$1"</span>');
+      const refTrans = await fetchTranslation(text);
+      if (refTrans && refTrans.toLowerCase() !== text.toLowerCase()) {
+        const sub = document.createElement('div');
+        sub.className = 'sub-trans';
+        sub.textContent = '참고 번역: ' + refTrans;
+        div.appendChild(sub);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
     }
 
     function showEnglish(responseId, delta) {
@@ -190,11 +232,27 @@
         el = document.createElement('div');
         el.id = 'resp-' + responseId;
         el.className = 'bubble ai';
+        const mainLine = document.createElement('div');
+        mainLine.className = 'ai-main-text';
+        el.appendChild(mainLine);
         chatBox.appendChild(el);
       }
       currentText += delta;
-      el.innerHTML = formatSubtitle(currentText);
+      el.querySelector('.ai-main-text').innerHTML = formatSubtitle(currentText);
       chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function appendAiTranslation(responseId, fullText) {
+      const el = document.getElementById('resp-' + responseId);
+      if (!el || !fullText) return;
+      const koText = await fetchTranslation(fullText);
+      if (koText && !el.querySelector('.sub-trans')) {
+        const sub = document.createElement('div');
+        sub.className = 'sub-trans';
+        sub.innerHTML = formatSubtitle(koText);
+        el.appendChild(sub);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
     }
 
     function resetCode() {
@@ -204,9 +262,7 @@
 
     function toggleFullScreen() {
       if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(err => {
-          console.log('전체화면 전환 오류:', err);
-        });
+        document.documentElement.requestFullscreen().catch(err => console.log('전체화면 오류:', err));
       } else {
         document.exitFullscreen();
       }
@@ -227,10 +283,6 @@
     }
 
     async function startTalk() {
-      if (!EXEC_URL.startsWith('https://script.google.com/macros/s/')) {
-        alert('EXEC_URL에 https://script.google.com/macros/s/.../exec 형식의 정확한 웹 앱 주소를 넣어주세요.');
-        return;
-      }
       let code = localStorage.getItem('family_code');
       if (!code) {
         code = prompt('가족 코드를 입력하세요');
@@ -269,7 +321,11 @@
           mainBtn.disabled = false;
           mainBtn.textContent = '대화 끝내기';
           mainBtn.classList.add('end');
+
           currentTopic = DAILY_TOPICS[Math.floor(Math.random() * DAILY_TOPICS.length)];
+          topicBadge.textContent = currentTopic.label;
+          topicBadge.style.display = 'inline-block';
+
           send({
             type: 'conversation.item.create',
             item: {
@@ -277,7 +333,7 @@
               role: 'user',
               content: [{
                 type: 'input_text',
-                text: `안녕 볼트! 오늘의 대화 주제는 [${currentTopic}]이야. 6살 아이에게 친구처럼 반갑게 인사하고, 아이가 한국어나 영어로 쉽게 대답할 수 있는 재미있는 질문을 쉬운 영어 한 문장과 한국어로 자연스럽게 건네줘.`
+                text: `안녕 볼트! 오늘의 주제는 [${currentTopic.detail}]이야. 6살 아이에게 반갑게 인사하고, 오늘 주제와 관련된 아주 쉬운 영어 질문 한 문장(3~5단어)을 먼저 건네줘. 아이가 한국어로 답하면 "이렇게 말해 볼래?" 하고 영어로 따라 말하도록 이끌어 줘.`
               }]
             }
           });
@@ -313,9 +369,7 @@
     function startWaitTimer() {
       clearTimeout(waitTimer);
       waitTimer = setTimeout(() => {
-        if (isConnected) {
-          continueBtn.style.display = 'inline-block';
-        }
+        if (isConnected) continueBtn.style.display = 'inline-block';
       }, 15000);
     }
 
@@ -328,7 +382,7 @@
           role: 'user',
           content: [{
             type: 'input_text',
-            text: `아이가 쑥스러워서 대답을 망설이고 있어. [${currentTopic}] 주제로 다정하게 응원해 주고, 따라 말하기 쉬운 짧은 영어 표현 한 문장과 한국어 뜻을 들려줘.`
+            text: `아이가 대답을 망설이고 있어. [${currentTopic.detail}] 주제로 한국어 "이렇게 말해 볼래?"를 써서 따라 말하기 아주 쉬운 짧은 영어 문장 하나를 먼저 들려줘.`
           }]
         }
       });
@@ -349,13 +403,14 @@
           const finishedLine = (e.transcript || currentText || '').trim();
           if (finishedLine) {
             sessionTurns.push({ role: 'volt', text: finishedLine });
+            appendAiTranslation(e.response_id || currentResponseId, finishedLine);
           }
           break;
         }
         case 'input_audio_buffer.speech_started':
           clearTimeout(waitTimer);
           continueBtn.style.display = 'none';
-          setStatus('듣고 있어요...', 'listening');
+          setStatus('하윤이 말하는 중...', 'listening');
           break;
         case 'response.created':
           clearTimeout(waitTimer);
@@ -367,7 +422,7 @@
           clearTimeout(waitTimer);
           continueBtn.style.display = 'none';
           micOn(false);
-          setStatus('친구가 말하고 있어요', 'speaking');
+          setStatus('볼트가 말하는 중이에요', 'speaking');
           break;
         case 'response.output_audio_transcript.delta':
           showEnglish(e.response_id, e.delta);
@@ -376,7 +431,7 @@
           setTimeout(() => {
             if (isConnected) {
               micOn(true);
-              setStatus('이제 말해보세요!', 'listening');
+              setStatus('하윤이 차례예요!', 'listening');
               startWaitTimer();
             }
           }, 600);
