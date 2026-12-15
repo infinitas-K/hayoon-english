@@ -109,7 +109,7 @@
     </div>
 
     <div id="chatBox" class="chat-box">
-      <div class="bubble sys">편하게 이야기해요! 영어가 생각나지 않으면 한국어로 말해도 볼트가 영어로 알려줄 거예요.</div>
+      <div class="bubble sys">편하게 이야기해요! 한국어로 대답해도 볼트가 영어로 알려줄 거예요.</div>
     </div>
 
     <div class="controls">
@@ -287,7 +287,7 @@
               role: 'user',
               content: [{
                 type: 'input_text',
-                text: `Start now. Say ONLY "Hi! I'm Bolt!" and ask ONE very simple English question (3 to 5 words) about ${currentTopic.en}. Speak ONLY in English. Do NOT explain rules or speak Korean now.`
+                text: `Start now. Greet Hayoon warmly as Volt ("Hi, I'm Bolt! 안녕, 나는 볼트야!") and ask ONE very simple question about ${currentTopic.en} in English followed immediately by its natural Korean meaning (for example: "Do you like soccer? 너는 축구 좋아해?"). Never use parentheses.`
               }]
             }
           });
@@ -336,7 +336,7 @@
           role: 'user',
           content: [{
             type: 'input_text',
-            text: `The child is quiet. Say a warm English encouragement, then in Korean "이렇게 말해 볼래?" and ONE easy 3-word English sentence in quotes about ${currentTopic.en}.`
+            text: `The child is quiet. Say a warm encouragement in English and Korean, then "영어로 이렇게 말해 볼래?" and ONE easy 3-word English sentence in quotes about ${currentTopic.en} followed by its Korean meaning.`
           }]
         }
       });
@@ -347,10 +347,11 @@
       switch (e.type) {
         case 'conversation.item.input_audio_transcription.completed': {
           const childSaid = (e.transcript || '').trim();
-          if (childSaid) {
-            sessionTurns.push({ role: 'child', text: childSaid });
-            addChildMsg(childSaid);
+          if (!childSaid || /korean and english only|never output japanese/i.test(childSaid)) {
+            break;
           }
+          sessionTurns.push({ role: 'child', text: childSaid });
+          addChildMsg(childSaid);
           break;
         }
         case 'response.output_audio_transcript.done': {
@@ -387,7 +388,7 @@
               setStatus('하윤이 차례예요!', 'listening');
               startWaitTimer();
             }
-          }, 600);
+          }, 900);
           break;
         case 'error':
           console.warn('[API Error]', e.error);
