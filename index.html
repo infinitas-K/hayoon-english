@@ -287,7 +287,7 @@
               role: 'user',
               content: [{
                 type: 'input_text',
-                text: `지금 시작해. 다른 인사말 덧붙이지 말고 딱 이 순서로만 말해: "Hi, Hayoon! 안녕 하윤아, 나는 볼트야!" 그다음 바로 [${currentTopic.label}: ${currentTopic.en}] 주제로 3~4단어짜리 초간단 영어 질문 1개와 한국어 뜻만 말해. 예: "Do you like apples? 너는 사과 좋아해?"`
+               text: `지금 시작해. 영어 추임새 없이 딱 이 형식으로만 말해: "Hi, Hayoon! 안녕 하윤아, 나는 볼트야! [3~4단어 영어 질문 1개] [한국어 뜻]" (주제: ${currentTopic.label} - ${currentTopic.en}). 예: "Hi, Hayoon! 안녕 하윤아, 나는 볼트야! Do you like red? 너는 빨간색 좋아해?"`
               }]
             }
           });
