@@ -287,7 +287,7 @@
               role: 'user',
               content: [{
                 type: 'input_text',
-                text: `Start now. Greet Hayoon warmly as Volt ("Hi, I'm Bolt! 안녕, 나는 볼트야!") and ask ONE very simple question about ${currentTopic.en} in English followed immediately by its natural Korean meaning (for example: "Do you like soccer? 너는 축구 좋아해?"). Never use parentheses.`
+                text: `지금 대화를 시작해. 하윤이에게 "Hi, I'm Bolt! 안녕, 나는 볼트야!"라고 인사하고, 바로 [${currentTopic.label}: ${currentTopic.en}] 주제로 아주 쉬운 영어 질문 한 문장과 한국어 뜻을 함께 말해 줘. 예: "Do you like red? 너는 빨간색 좋아해?"`
               }]
             }
           });
@@ -336,7 +336,7 @@
           role: 'user',
           content: [{
             type: 'input_text',
-            text: `The child is quiet. Say a warm encouragement in English and Korean, then "영어로 이렇게 말해 볼래?" and ONE easy 3-word English sentence in quotes about ${currentTopic.en} followed by its Korean meaning.`
+            text: `하윤이가 대답을 망설이고 있어. 영어와 한국어로 다정하게 응원해 주고, "영어로 이렇게 말해 볼래?"라고 한 뒤 [${currentTopic.label}] 주제의 아주 쉬운 3단어 영어 문장을 큰따옴표 안에 넣어 한국어 뜻과 함께 들려줘.`
           }]
         }
       });
