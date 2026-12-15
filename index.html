@@ -475,7 +475,7 @@
 
       const uEn = new SpeechSynthesisUtterance(item.en);
       uEn.lang = 'en-US';
-      uEn.rate = 0.85;
+      uEn.rate = 0.72;
 
       const uKo = new SpeechSynthesisUtterance(item.ko);
       uKo.lang = 'ko-KR';
@@ -492,7 +492,7 @@
         await new Promise(resolve => {
           const uEn = new SpeechSynthesisUtterance(reviewItems[i].en);
           uEn.lang = 'en-US';
-          uEn.rate = 0.85;
+          uEn.rate = 0.72;
           const uKo = new SpeechSynthesisUtterance(reviewItems[i].ko);
           uKo.lang = 'ko-KR';
           uKo.rate = 0.95;
