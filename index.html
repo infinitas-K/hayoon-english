@@ -68,11 +68,6 @@
     .bubble.child { align-self: flex-end; background: #e3fcef; color: #1e272e; font-size: 1.1rem; }
     .bubble.sys { align-self: center; background: #fff9db; color: #856404; font-size: 0.9rem; }
 
-    .sub-trans {
-      margin-top: 6px; padding-top: 6px;
-      border-top: 1px dashed rgba(0, 0, 0, 0.08);
-      font-size: 0.88rem; color: #636e72; font-weight: 500;
-    }
     .repeat-highlight {
       background: #ffeaa7; padding: 2px 8px; border-radius: 8px; font-weight: 800; color: #2d3436;
     }
@@ -144,12 +139,12 @@
     const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwNcrJIn2fDKHxvJ72LDK_XGM3XY-XiibtQhnTn06HJ3JQNZAgwAkQiDHCD_2C_I48E/exec';
 
     const DAILY_TOPICS = [
-      { label: '과일·음식 이야기', detail: '맛있는 과일과 음식 (apple, banana, pizza, milk, ice cream 등)' },
-      { label: '탈것 이야기', detail: '멋진 탈것 (car, bus, train, airplane, bicycle 등)' },
-      { label: '색깔 이야기', detail: '여러 가지 색깔 (red, blue, yellow, green, pink 등)' },
-      { label: '동물 친구들', detail: '좋아하는 동물 친구들 (dog, cat, lion, rabbit, dinosaur 등)' },
-      { label: '날씨·기분 이야기', detail: '오늘 날씨와 기분 (sunny, rainy, happy, sleepy, hungry 등)' },
-      { label: '놀이·운동 이야기', detail: '재미있는 놀이와 운동 (soccer, running, jumping, swimming, hide and seek 등)' }
+      { label: '과일·음식 이야기', en: 'fruits and food (apple, banana, pizza, milk)' },
+      { label: '탈것 이야기', en: 'vehicles (car, bus, train, airplane)' },
+      { label: '색깔 이야기', en: 'colors (red, blue, yellow, green)' },
+      { label: '동물 친구들', en: 'animals (dog, cat, lion, rabbit)' },
+      { label: '날씨·기분 이야기', en: 'weather and feelings (sunny, rainy, happy, sleepy)' },
+      { label: '놀이·운동 이야기', en: 'fun activities (soccer, running, jumping, swimming)' }
     ];
 
     let pc, dc, mic, waitTimer, wakeLock;
@@ -183,20 +178,6 @@
       return escapeHtml(raw).replace(/"([^"]+)"/g, '<span class="repeat-highlight">"$1"</span>');
     }
 
-    async function fetchTranslation(text) {
-      const code = localStorage.getItem('family_code') || '';
-      if (!code || !text) return '';
-      try {
-        const res = await (await fetch(EXEC_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'translate', code: code, text: text })
-        })).json();
-        return res.translated || res.ko || '';
-      } catch (e) {
-        return '';
-      }
-    }
-
     function addSysMsg(text) {
       const div = document.createElement('div');
       div.className = 'bubble sys';
@@ -205,23 +186,12 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    async function addChildMsg(text) {
+    function addChildMsg(text) {
       const div = document.createElement('div');
       div.className = 'bubble child';
-      const mainLine = document.createElement('div');
-      mainLine.textContent = '🎤 ' + text;
-      div.appendChild(mainLine);
+      div.textContent = '🎤 ' + text;
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
-
-      const refTrans = await fetchTranslation(text);
-      if (refTrans && refTrans.toLowerCase() !== text.toLowerCase()) {
-        const sub = document.createElement('div');
-        sub.className = 'sub-trans';
-        sub.textContent = '참고 번역: ' + refTrans;
-        div.appendChild(sub);
-        chatBox.scrollTop = chatBox.scrollHeight;
-      }
     }
 
     function showEnglish(responseId, delta) {
@@ -232,27 +202,11 @@
         el = document.createElement('div');
         el.id = 'resp-' + responseId;
         el.className = 'bubble ai';
-        const mainLine = document.createElement('div');
-        mainLine.className = 'ai-main-text';
-        el.appendChild(mainLine);
         chatBox.appendChild(el);
       }
       currentText += delta;
-      el.querySelector('.ai-main-text').innerHTML = formatSubtitle(currentText);
+      el.innerHTML = formatSubtitle(currentText);
       chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    async function appendAiTranslation(responseId, fullText) {
-      const el = document.getElementById('resp-' + responseId);
-      if (!el || !fullText) return;
-      const koText = await fetchTranslation(fullText);
-      if (koText && !el.querySelector('.sub-trans')) {
-        const sub = document.createElement('div');
-        sub.className = 'sub-trans';
-        sub.innerHTML = formatSubtitle(koText);
-        el.appendChild(sub);
-        chatBox.scrollTop = chatBox.scrollHeight;
-      }
     }
 
     function resetCode() {
@@ -333,7 +287,7 @@
               role: 'user',
               content: [{
                 type: 'input_text',
-                text: `안녕 볼트! 오늘의 주제는 [${currentTopic.detail}]이야. 6살 아이에게 반갑게 인사하고, 오늘 주제와 관련된 아주 쉬운 영어 질문 한 문장(3~5단어)을 먼저 건네줘. 아이가 한국어로 답하면 "이렇게 말해 볼래?" 하고 영어로 따라 말하도록 이끌어 줘.`
+                text: `Start now. Say ONLY "Hi! I'm Bolt!" and ask ONE very simple English question (3 to 5 words) about ${currentTopic.en}. Speak ONLY in English. Do NOT explain rules or speak Korean now.`
               }]
             }
           });
@@ -362,7 +316,7 @@
       continueBtn.style.display = 'none';
       micOn(false);
       setStatus('생각하는 중...', 'waiting');
-      send({ type: 'response.create', response: { max_output_tokens: 500 } });
+      send({ type: 'response.create' });
       startWaitTimer();
     }
 
@@ -382,7 +336,7 @@
           role: 'user',
           content: [{
             type: 'input_text',
-            text: `아이가 대답을 망설이고 있어. [${currentTopic.detail}] 주제로 한국어 "이렇게 말해 볼래?"를 써서 따라 말하기 아주 쉬운 짧은 영어 문장 하나를 먼저 들려줘.`
+            text: `The child is quiet. Say a warm English encouragement, then in Korean "이렇게 말해 볼래?" and ONE easy 3-word English sentence in quotes about ${currentTopic.en}.`
           }]
         }
       });
@@ -403,7 +357,6 @@
           const finishedLine = (e.transcript || currentText || '').trim();
           if (finishedLine) {
             sessionTurns.push({ role: 'volt', text: finishedLine });
-            appendAiTranslation(e.response_id || currentResponseId, finishedLine);
           }
           break;
         }
