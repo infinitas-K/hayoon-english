@@ -130,10 +130,20 @@
     // ▼ 반드시 https://script.google.com/macros/s/.../exec 로 끝나는 원본 주소를 넣으세요.
     const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwNcrJIn2fDKHxvJ72LDK_XGM3XY-XiibtQhnTn06HJ3JQNZAgwAkQiDHCD_2C_I48E/exec';
 
+    const DAILY_TOPICS = [
+      '맛있는 과일과 음식 (apple, banana, pizza, milk 등)',
+      '멋진 탈것 (car, bus, train, airplane 등)',
+      '여러 가지 색깔 (red, blue, yellow, green 등)',
+      '다양한 동물 친구들 (dog, cat, lion, rabbit 등)',
+      '날씨와 기분 (sunny, rainy, happy, sleepy 등)',
+      '미니특공대 액션 (run, jump, fast, strong 등)'
+    ];
+
     let pc, dc, mic, waitTimer, wakeLock;
     let isConnected = false;
     let currentResponseId = null;
     let currentText = '';
+    let currentTopic = '';
     let sessionTurns = [];
     let reviewItems = [];
     const audioEl = new Audio();
@@ -259,6 +269,7 @@
           mainBtn.disabled = false;
           mainBtn.textContent = '대화 끝내기';
           mainBtn.classList.add('end');
+          currentTopic = DAILY_TOPICS[Math.floor(Math.random() * DAILY_TOPICS.length)];
           send({
             type: 'conversation.item.create',
             item: {
@@ -266,7 +277,7 @@
               role: 'user',
               content: [{
                 type: 'input_text',
-                text: `안녕 볼트! 오늘의 대화 주제는 [${todayTopic}]이야. 6살 아이에게 친구처럼 반갑게 인사하고, 아이가 한국어나 영어로 쉽게 대답할 수 있는 재미있는 질문을 쉬운 영어 한 문장과 한국어로 자연스럽게 건네줘.` 
+                text: `안녕 볼트! 오늘의 대화 주제는 [${currentTopic}]이야. 6살 아이에게 친구처럼 반갑게 인사하고, 아이가 한국어나 영어로 쉽게 대답할 수 있는 재미있는 질문을 쉬운 영어 한 문장과 한국어로 자연스럽게 건네줘.`
               }]
             }
           });
@@ -317,7 +328,7 @@
           role: 'user',
           content: [{
             type: 'input_text',
-            text: '(The child is shy or quiet. Cheerfully encourage them and ask an easy ocean animal question or phrase to repeat!)'
+            text: `아이가 쑥스러워서 대답을 망설이고 있어. [${currentTopic}] 주제로 다정하게 응원해 주고, 따라 말하기 쉬운 짧은 영어 표현 한 문장과 한국어 뜻을 들려줘.`
           }]
         }
       });
