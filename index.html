@@ -287,7 +287,8 @@
               role: 'user',
               content: [{
                 type: 'input_text',
-               text: `지금 시작해. 영어 추임새 없이 딱 이 형식으로만 말해: "Hi, Hayoon! 안녕 하윤아, 나는 볼트야! [3~4단어 영어 질문 1개] [한국어 뜻]" (주제: ${currentTopic.label} - ${currentTopic.en}). 예: "Hi, Hayoon! 안녕 하윤아, 나는 볼트야! Do you like red? 너는 빨간색 좋아해?"`
+                text: `대화를 시작해. 첫인사로 "Hi, Hayoon! 안녕 하윤아, 나는 볼트야!"라고 딱 한 번만 인사하고, [${currentTopic.label}: ${currentTopic.en}] 주제로 하윤이가 대답하기 좋은 3~4단어짜리 쉬운 영어 질문 1개와 자연스러운 한국어 뜻을 건네줘.`
+
               }]
             }
           });
