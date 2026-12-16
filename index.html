@@ -287,7 +287,8 @@
               role: 'user',
               content: [{
                 type: 'input_text',
-                text: `대화를 시작해. 첫인사로 "Hi, Hayoon! 안녕 하윤아, 나는 볼트야!"라고 딱 한 번만 인사하고, [${currentTopic.label}: ${currentTopic.en}] 주제로 하윤이가 대답하기 좋은 3~4단어짜리 쉬운 영어 질문 1개와 자연스러운 한국어 뜻을 건네줘.`
+                text: `대화를 시작해. 딱 이 순서로만 짧게 말하고 멈춰: "Hi, Hayoon! 안녕 하윤아, 나는 볼트야! [${currentTopic.label}: ${currentTopic.en} 관련 3~4단어 영어 질문 1개]? [같은 내용의 짧은 한국어 질문 1개]?" (예: "Hi, Hayoon! 안녕 하윤아, 나는 볼트야! Do you like soccer? 너는 축구 좋아해?") 절대 "뜻은 ~이야" 같은 설명투 말은 하지 마.`
+
 
               }]
             }
@@ -337,7 +338,8 @@
           role: 'user',
           content: [{
             type: 'input_text',
-            text: `하윤이가 대답을 망설이고 있어. 영어와 한국어로 다정하게 응원해 주고, "영어로 이렇게 말해 볼래?"라고 한 뒤 [${currentTopic.label}] 주제의 아주 쉬운 3단어 영어 문장을 큰따옴표 안에 넣어 한국어 뜻과 함께 들려줘.`
+            text: `하윤이가 망설이고 있어. 한국어로 짧게 응원한 뒤 "영어로 이렇게 말해 볼래?"라고 말하고, [${currentTopic.label}: ${currentTopic.en}] 관련 2~3단어 영어 문장 1개를 큰따옴표 안에 넣어 말한 뒤 바로 한국어 1문장만 붙이고 즉시 멈춰.`
+
           }]
         }
       });
