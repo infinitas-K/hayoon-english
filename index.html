@@ -347,7 +347,7 @@
       switch (e.type) {
         case 'conversation.item.input_audio_transcription.completed': {
           const childSaid = (e.transcript || '').trim();
-          if (!childSaid || /korean and english only|never output japanese/i.test(childSaid)) {
+          if (!childSaid || /[\u0600-\u06FF\u0750-\u077F\u0400-\u04FF]/.test(childSaid)) {
             break;
           }
           sessionTurns.push({ role: 'child', text: childSaid });
