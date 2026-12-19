@@ -473,4 +473,97 @@
         if (res.error) throw new Error(res.error);
         reviewItems = res.items || [];
 
-        if (reviewItems
+                if (reviewItems.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center; color:#636e72; padding:24px;">아직 저장된 복습 문장이 없어요. 먼저 볼트와 대화해 보세요!</div>';
+          return;
+        }
+
+        listEl.innerHTML = reviewItems.map((item, idx) => `
+          <div onclick="speakCard(${idx})" style="background:#fff; border:2px solid #dfe6e9; border-radius:16px; padding:14px 16px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <div style="font-size:1.3rem; font-weight:800; color:#0984e3;">${escapeHtml(item.en)}</div>
+              <div style="font-size:1rem; color:#2d3436; margin-top:4px;">${escapeHtml(item.ko)}</div>
+              <div style="font-size:0.75rem; color:#b2bec3; margin-top:4px;">최근 학습: ${escapeHtml(item.date)} · ${Number(item.count || 1)}회</div>
+            </div>
+            <div style="font-size:1.6rem;">🔊</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        listEl.innerHTML = '<div style="text-align:center; color:#d63031; padding:24px;">불러오기 실패: ' + escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    function closeReview() {
+      reviewPlayToken++;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('reviewModal').style.display = 'none';
+    }
+
+    function speakCard(idx) {
+      reviewPlayToken++;
+      const item = reviewItems[idx];
+      if (!item || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      const uEn = new SpeechSynthesisUtterance(item.en);
+      uEn.lang = 'en-US';
+      uEn.rate = 0.72;
+
+      const uKo = new SpeechSynthesisUtterance(item.ko || '');
+      uKo.lang = 'ko-KR';
+      uKo.rate = 0.95;
+
+      uEn.onend = () => {
+        if (String(item.ko || '').trim()) window.speechSynthesis.speak(uKo);
+      };
+      window.speechSynthesis.speak(uEn);
+    }
+
+    async function playAllReview() {
+      if (!reviewItems.length || !('speechSynthesis' in window)) return;
+      const myToken = ++reviewPlayToken;
+      window.speechSynthesis.cancel();
+
+      for (let i = 0; i < reviewItems.length; i++) {
+        if (myToken !== reviewPlayToken || document.getElementById('reviewModal').style.display === 'none') break;
+        const item = reviewItems[i];
+        await new Promise(resolve => {
+          let settled = false;
+          const finish = (delayMs = 0) => {
+            if (settled) return;
+            settled = true;
+            if (delayMs > 0) setTimeout(resolve, delayMs);
+            else resolve();
+          };
+
+          const uEn = new SpeechSynthesisUtterance(item.en);
+          uEn.lang = 'en-US';
+          uEn.rate = 0.72;
+
+          const uKo = new SpeechSynthesisUtterance(item.ko || '');
+          uKo.lang = 'ko-KR';
+          uKo.rate = 0.95;
+
+          uEn.onend = () => {
+            if (myToken !== reviewPlayToken || document.getElementById('reviewModal').style.display === 'none') {
+              finish();
+              return;
+            }
+            if (!String(item.ko || '').trim()) {
+              finish(700);
+              return;
+            }
+            window.speechSynthesis.speak(uKo);
+          };
+          uEn.onerror = () => finish();
+          uKo.onend = () => finish(700);
+          uKo.onerror = () => finish();
+
+          window.speechSynthesis.speak(uEn);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
+
