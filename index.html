@@ -138,23 +138,14 @@
   <script>
     const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwNcrJIn2fDKHxvJ72LDK_XGM3XY-XiibtQhnTn06HJ3JQNZAgwAkQiDHCD_2C_I48E/exec';
 
-              currentTopic = DAILY_TOPICS[Math.floor(Math.random() * DAILY_TOPICS.length)];
-          topicBadge.textContent = currentTopic.label + ' 이야기';
-          topicBadge.style.display = 'inline-block';
-
-          send({
-            type: 'conversation.item.create',
-            item: {
-              type: 'message',
-              role: 'user',
-              content: [{
-                type: 'input_text',
-                text: `대화를 시작해. 다른 말이나 영어는 절대 붙이지 말고, 딱 이 한국어 문장만 그대로 읽고 멈춰: "안녕 하윤아, 나는 볼트야! 오늘은 ${currentTopic.label} 이야기 해 볼까? ${currentTopic.q}"`
-              }]
-            }
-          });
-          triggerResponse();
-
+    const DAILY_TOPICS = [
+      { label: '과일·음식', en: 'fruits and food (apple, banana, pizza, milk)', q: '하윤이는 무슨 음식 제일 좋아해?' },
+      { label: '탈것', en: 'vehicles (car, bus, train, airplane)', q: '하윤이는 어떤 자동차나 탈것 제일 좋아해?' },
+      { label: '색깔', en: 'colors (red, blue, yellow, green)', q: '하윤이는 무슨 색깔 제일 좋아해?' },
+      { label: '동물 친구들', en: 'animals (dog, cat, lion, rabbit)', q: '하윤이는 어떤 동물 제일 좋아해?' },
+      { label: '날씨·기분', en: 'weather and feelings (sunny, rainy, happy, sleepy)', q: '오늘 하윤이 기분은 어때?' },
+      { label: '놀이·운동', en: 'fun activities (soccer, running, jumping, swimming)', q: '하윤이는 어떤 놀이랑 운동 제일 좋아해?' }
+    ];
 
     let pc, dc, mic, waitTimer, micResumeTimer, wakeLock;
     let isConnected = false;
@@ -295,7 +286,7 @@
           mainBtn.classList.add('end');
 
           currentTopic = DAILY_TOPICS[Math.floor(Math.random() * DAILY_TOPICS.length)];
-          topicBadge.textContent = currentTopic.label;
+          topicBadge.textContent = currentTopic.label + ' 이야기';
           topicBadge.style.display = 'inline-block';
 
           send({
@@ -305,7 +296,7 @@
               role: 'user',
               content: [{
                 type: 'input_text',
-                text: `대화를 시작해. 영어로 질문하지 말고 100% 한국어로만 딱 이렇게 말하고 멈춰: "안녕 하윤아, 나는 볼트야! 오늘은 [${currentTopic.label}] 이야기 해 볼까? [하윤이가 대답하기 쉬운 한국어 질문 1개]?" (예: "안녕 하윤아, 나는 볼트야! 오늘은 색깔 이야기 해 볼까? 하윤이는 무슨 색깔 제일 좋아해?")`
+                text: `대화를 시작해. 다른 말이나 영어는 절대 붙이지 말고, 딱 이 한국어 문장만 그대로 읽고 멈춰: "안녕 하윤아, 나는 볼트야! 오늘은 ${currentTopic.label} 이야기 해 볼까? ${currentTopic.q}"`
               }]
             }
           });
@@ -356,7 +347,7 @@
           role: 'user',
           content: [{
             type: 'input_text',
-            text: `하윤이가 망설이고 있어. 한국어로 "하윤아, 영어로 이렇게 말해 볼래?"라고 말한 뒤 [${currentTopic.label}: ${currentTopic.en}] 관련 2~3단어 영어 문장 1개만 큰따옴표 안에 넣어 말하고 즉시 멈춰.`
+            text: `하윤이가 망설이고 있어. 한국어로 "하윤아, 영어로 이렇게 말해 볼래?"라고 말한 뒤 [${currentTopic.label}: ${currentTopic.en}] 관련 2~4단어 영어 문장 1개만 큰따옴표 안에 넣어 말하고 즉시 멈춰.`
           }]
         }
       });
@@ -389,7 +380,18 @@
             startWaitTimer();
           }
           break;
-
+        case 'response.output_audio_transcript.done': {
+          const el = document.getElementById(getBubbleId(e.response_id));
+          const finishedLine = (e.transcript || (el ? el.dataset.raw : '') || '').trim();
+          if (finishedLine) {
+            if (el && el.dataset.raw !== finishedLine) {
+              el.dataset.raw = finishedLine;
+              el.innerHTML = formatSubtitle(finishedLine);
+              chatBox.scrollTop = chatBox.scrollHeight;
+            }
+            sessionTurns.push({ role: 'volt', text: finishedLine });
+          }
+          break;
         }
         case 'input_audio_buffer.speech_started':
           clearTimeout(waitTimer);
@@ -421,7 +423,7 @@
               setStatus('하윤이 차례예요!', 'listening');
               startWaitTimer();
             }
-          }, 900); // 하울링 발생 시 700~900으로 조정
+          }, 900); // 하울링 발생 시 700~1100으로 조정
           break;
         case 'error':
           console.warn('[API Error]', e.error);
@@ -486,7 +488,7 @@
         if (res.error) throw new Error(res.error);
         reviewItems = res.items || [];
 
-                if (reviewItems.length === 0) {
+        if (reviewItems.length === 0) {
           listEl.innerHTML = '<div style="text-align:center; color:#636e72; padding:24px;">아직 저장된 복습 문장이 없어요. 먼저 볼트와 대화해 보세요!</div>';
           return;
         }
@@ -579,4 +581,3 @@
   </script>
 </body>
 </html>
-
